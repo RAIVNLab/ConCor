@@ -1,0 +1,46 @@
+# Where the data lives on this machine. See docs/DATA.md for what to download and the layout of every folder.
+#
+# `annotations` is the folder of the released annotation files:
+#     huggingface-cli download UWGZQ/ConCor-2-Data --repo-type dataset --local-dir /data/ConCor-2-Data
+# `media` holds one folder per media source. Only the sources of the datasets you use have to be set; a dataset
+# whose folder is missing says so when it is built. Environment variables and `~` are expanded.
+
+annotations: /data/ConCor-2-Data
+
+media:
+  # ── images ──
+  coco: /data/coco                          # train2017/, val2017/, train2014/
+  flickr30k: /data/flickr30k_images         # <image id>.jpg
+  gqa: /data/gqa/images                     # <image id>.jpg
+  objects365: /data/Objects365              # train/images/v2/patch<NN>/objects365_v2_<id>.jpg
+  ade20k: /data/ADE20K                      # training/img/<file>.jpg
+  entityseg: /data/EntitySeg/images         # <file>.jpg, all archives in one folder
+  pixmo: /data/pixmo_points/images          # <sha256 of the image URL>
+  sa1b: /data/SA-1B                         # sa_<tar id>/sa_<image id>.jpg
+  roboflow_vl_100: /data/rf100-vl           # <sub-dataset>/train/<file>.jpg
+  gpic: /data/gpic                          # train/<image key>.jpg|png
+  fsc147: /data/FSC147/images_384_VarV2     # <image id>.jpg
+
+  # ── videos distributed as frames ──
+  viposeg: /data/VIPOSeg                    # {train,valid}/JPEGImages/<video>/<frame>.jpg
+  revos: /data/ReVOS                        # <source>/<split>/<video>/<frame>.jpg
+  ref_ytvos: /data/Ref-YouTube-VOS          # {train,valid,test}/JPEGImages/<video>/<frame>.jpg
+  ytvis: /data/YouTube-VIS-2021             # train/videos/<video>.mp4, valid/JPEGImages/<video>/<frame>.jpg
+  lvvis: /data/LV-VIS                       # {train,val}/JPEGImages/<video>/<frame>.jpg
+  ovis: /data/OVIS                          # train/<video>/<frame>.jpg
+  sa_fari: /data/SA-FARI                    # sa_fari_{train,test}_tars/JPEGImages_6fps/<video>/<frame>.jpg
+
+  # ── videos whose frames you extract (docs/DATA.md) ──
+  vicas: /data/ViCaS/frames                 # <video id>/<frame>.jpg at 30 fps
+  vidstg: /data/VidSTG/frames               # <video id>/<frame>.jpg
+  sav: /data/SA-V/frames_2fps               # <video id>/<frame>.jpg
+  rdcap: /data/SA-V/frames_rdcap            # <video id>/<frame>.jpg
+  coin: /data/COIN/frames                   # <video id>/<frame>.jpg
+  eventlens: /data/EventLens/frames         # <video id>/<frame>.jpg
+  qvhighlights: /data/QVHighlights/frames   # <video id>/<frame>.jpg
+  egvqa: /data/EG-VQA/frames                # <video id>/<frame>.jpg
+  videoloom: /data/VideoLoom/frames         # <video id>/<frame>.jpg
+  longvale: /data/LongVALE/frames           # <video id>/<frame>.jpg
+
+  # ── videos read from the video file ──
+  omtg: /data/OMTG-56K                      # {sft,rl}/videos/<video id>.mp4

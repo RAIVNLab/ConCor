@@ -10,6 +10,7 @@ venv/
 env/
 
 outputs/
+checkpoints/
 
 .ipynb_checkpoints/
 .DS_Store
@@ -17,3 +18,6 @@ outputs/
 # Local caches
 .triton/
 .hf_cache/
+.ruff_cache/
+.pytest_cache/
+wandb/

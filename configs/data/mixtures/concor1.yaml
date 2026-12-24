@@ -1,0 +1,56 @@
+# ConCor-1 training mixture (images).
+# See docs/DATA.md for the datasets. Groups and datasets are drawn in file order.
+groups:
+  coconut_pancap:
+    weight: 0.15
+    datasets:
+      coconut_pancap: 1.0
+  groundedref:
+    weight: 0.12
+    datasets:
+      groundedref: 1.0
+  coco:
+    weight: 0.15
+    datasets:
+      coco/vocabulary: 0.2
+      coco/vocabulary/collage: 0.8
+  goldg_flickr30k:
+    weight: 0.13
+    datasets:
+      goldg_flickr30k: 1.0
+  coconut:
+    weight: 0.05
+    datasets:
+      coconut/vocabulary: 0.1
+      coconut/vocabulary/collage: 0.7
+      coconut/vocabulary/crop: 0.1
+      coconut/pos_neg: 0.1
+  ade20k:
+    weight: 0.05
+    datasets:
+      ade20k/pos_neg: 0.3
+      ade20k/pos_neg/collage: 0.5
+      ade20k/pos_neg/crop: 0.2
+  entityseg:
+    weight: 0.1
+    datasets:
+      entityseg_160/vocabulary: 0.9
+      entityseg_160/vocabulary/crop: 0.1
+  pixmo_points:
+    weight: 0.1
+    datasets:
+      pixmo_points/present: 0.9
+      pixmo_points/present/crop: 0.1
+  sa1b:
+    weight: 0.05
+    datasets:
+      sa1b/present: 0.9
+      sa1b/present/crop: 0.1
+  goldg_gqa:
+    weight: 0.05
+    datasets:
+      goldg_gqa: 1.0
+  roboflow_vl_100:
+    weight: 0.05
+    datasets:
+      roboflow_vl_100/present: 1.0

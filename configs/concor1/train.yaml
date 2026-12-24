@@ -1,0 +1,39 @@
+# ConCor-1 (Qwen3.5-0.8B): image-text training.
+# Launch on 8 GPUs:  torchrun --nproc-per-node 8 train.py --model concor1 --config configs/concor1/train.yaml
+model:
+  name: concor1
+  backbone: Qwen/Qwen3.5-0.8B
+  attn_implementation: flash_attention_2   # or a FlashAttention-3 kernel on H100-class GPUs (docs/TRAINING.md)
+
+data:
+  paths: configs/data/paths.yaml
+  mixture: configs/data/mixtures/concor1.yaml
+  packing: false                   # padded batches, as in the paper. To pack samples into rows instead, set
+                                   # packing: true together with loss.normalization: sample (docs/TRAINING.md)
+  num_workers: 4
+
+optim:
+  max_steps: 100000
+  batch_size: 3                    # 8 GPUs x 3 x 4 = 96 image-text pairs per optimizer step
+  grad_accum_steps: 4
+  head_lr: 4.0e-4
+  presence_lr: 4.0e-4
+  backbone_lr: 5.0e-5
+  warmup_steps: 200
+  lr_final_ratio: 0.05
+
+loss:
+  normalization: instance
+  text: 1.0
+  mask_bce: 2.0
+  mask_dice: 0.5
+  presence: 2.0
+
+run:
+  output_dir: outputs/concor1
+  seed: 42
+  tune_vision_encoder: true
+  freeze_pretrained_embeddings: false  # the whole token embedding table is trained, as for the released
+                                       # checkpoint; `true` trains only the rows of the bridge tokens
+  save_interval: 2000
+  save_latest_interval: 0

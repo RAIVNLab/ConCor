@@ -1,155 +1,220 @@
 # Inference
 
-ConCor-1 takes an image and its paired text and returns every correspondence between a visually
-referential text span and an instance-level image mask. One forward pass produces all of them —
-there is no decoding loop, and `generate()` does not apply.
+ConCor takes visual input and its paired text and returns every correspondence between a text span and what it refers to.
+One forward pass produces all of them: there is no decoding loop, and `generate()` does not apply.
+
+| Model | Input | Output |
+|---|---|---|
+| ConCor-1 | image + text | object correspondences: text spans and an instance mask |
+| ConCor-2 | image or video + text | object correspondences (a mask on every input frame) and action correspondences (a temporal mask) |
 
 ## Python API
 
+ConCor-1 and ConCor-2 share one API: a model, a processor and `model.predict`.
+
 ```python
 from PIL import Image
-from concor1 import load_concor1, predict, predict_batch, render_correspondences
+from concor import ConCorModel, ConCorProcessor
 
-model, processor = load_concor1(
-    "UWGZQ/ConCor-1",                 # or a local directory
-    device=None,                      # default: cuda when available
-    attn_implementation="sdpa",       # or "flash_attention_2"
-)
+checkpoint = "UWGZQ/ConCor-2-0.8B"        # or "UWGZQ/ConCor-1", "UWGZQ/ConCor-2-2B", ..., or a local checkpoint folder
+model = ConCorModel.from_pretrained(checkpoint).to("cuda").eval()
+processor = ConCorProcessor.from_pretrained(checkpoint)
 
-image = Image.open("examples/bear.jpg").convert("RGB")
-correspondences = predict(model, processor, image, "a brown bear in lush green grass")
+result = model.predict(processor, image=Image.open("examples/bear.jpg"),
+                       text="a brown bear in lush green grass")
+result = model.predict(processor, video="examples/handstand.mp4",
+                       text="A man tries to handstand on a rock. But he flips forward and he struggles "
+                            "to climb up to the rock and then walks to the right.")
 ```
 
-Each correspondence is a dict:
+`from_pretrained` loads the backbone in bfloat16 and the prediction heads in float32, as they are stored. The
+full-attention layers of the backbone run with PyTorch SDPA by default; `attn_implementation="flash_attention_2"` is what
+the reported results were computed with (it needs `flash-attn`) and gives the same predictions up to bfloat16 rounding.
+
+### Without this repository
+
+Every checkpoint stores the three files that define the model (`configuration_concor.py`, `modeling_concor.py`,
+`processing_concor.py`; they are the files of [`concor/`](../concor) with the same names), so `transformers` alone loads
+it:
+
+```python
+from transformers import AutoModel, AutoProcessor
+
+model = AutoModel.from_pretrained(checkpoint, trust_remote_code=True).to("cuda").eval()
+processor = AutoProcessor.from_pretrained(checkpoint, trust_remote_code=True)
+result = model.predict(processor, image=image, text=text)
+```
+
+This needs `torch`, `torchvision`, `transformers==5.3.0`, `numpy`, `pillow` and `flash-linear-attention` (and `decord`
+to read video files). The model and the processor are the same classes as above, and so are the results.
+
+### Result
+
+`model.predict` returns a dict:
+
+| Key | Meaning |
+|---|---|
+| `text` | the text you passed |
+| `objects` | object correspondences, sorted by decreasing score |
+| `actions` | action correspondences (videos, ConCor-2), sorted by decreasing score |
+| `frame_indices`, `frame_times` | videos: the input frames as positions in the clip and in seconds |
+
+An object correspondence:
 
 | Key | Type | Meaning |
 |---|---|---|
-| `presence_score` | `float` | the model's own "this is a valid correspondence" score |
-| `text_spans` | `list[[int, int]]` | character spans into the text you passed, `[start, end)` |
+| `score` | `float` | correspondence score |
+| `text_spans` | `list[[int, int]]` | character spans into the text, `[start, end)` |
 | `text_phrases` | `list[str]` | those spans, sliced out of the text |
-| `mask` | `np.ndarray[bool]` | `(height, width)` at the original image size; absent in text-only mode |
-| `bridge_index` | `int` | which of the 385 bridge tokens produced it |
+| `mask` | `np.ndarray[bool]` | `(H, W)` for an image, `(T, H, W)` for a video (one slice per input frame), at the original size |
+| `bridge_index` | `int` | the bridge token that produced it |
 
-Results come back sorted by decreasing presence score.
+An action correspondence has `score`, `text_spans`, `text_phrases`, and
 
-### Batching
+| Key | Type | Meaning |
+|---|---|---|
+| `frames` | `np.ndarray[bool]` | `(T,)`: the input frames in which the action takes place |
+| `segments` | `list[(float, float)]` | the same as `(start, end)` in seconds |
+| `action_index` | `int` | the action bridge token that produced it |
+
+A correspondence can have several text spans: repeated and co-referring mentions of one object are grouped into one text
+mask.
+
+### Text
+
+A caption, a referring expression and a category list are all just "the text".
 
 ```python
-results = predict_batch(model, processor, [image_a, image_b], [text_a, text_b])
+model.predict(processor, image=image, text="This image depicts a close-up of a brown bear ...")   # caption
+model.predict(processor, image=image, text="a brown bear in lush green grass")                    # referring expression
+model.predict(processor, image=image, text="bear . grass . tree . person")                        # category list
+#   absent categories produce no correspondence
 ```
 
-Sequences are right-padded internally, so images of different sizes and texts of different lengths
-batch fine.
+### Video input
+
+```python
+model.predict(processor, video="examples/handstand.mp4", text=text)   # a video file (needs `decord`)
+model.predict(processor, video=frames, text=text)                     # (N, H, W, 3) uint8 array, or a list of
+                                                                      # image files / PIL images
+model.predict(processor, video=frames, text=text, source_fps=30)      # frames at 30 fps
+```
+
+A clip is sampled at 1 fps over its whole duration, the rate ConCor-2 is trained with; the number of frames is not capped.
+A video file reports its own frame rate. Frames that are passed directly are used as they are unless `source_fps` says
+that they are denser than 1 fps. Memory grows with the number of frames: a frame of 512 x 512 pixels takes 256 visual
+tokens. ConCor-1 is an image model: its checkpoint stores no video processor and `video=` raises an error.
+
+`examples/handstand.mp4` is a validation video of [ViCaS](https://github.com/Ali2500/ViCaS), without its audio track. For
+the caption above, ConCor-2 returns two objects, the man and the rock, and four actions with their time segments:
+`handstand`, `flips`, `climb` and `walks`.
 
 ### Thresholds
 
-Post-processing keeps bridge tokens above a presence threshold, thresholds the text and image mask
-probabilities, then removes duplicates with NMS. A candidate is suppressed only when **both** its
-image-mask IoU and its text-span IoU with a higher-scoring candidate exceed the threshold.
+Post-processing keeps the bridge tokens whose score reaches the score threshold, thresholds their text and mask
+probabilities, and removes duplicates. An object is a duplicate of a higher-scoring one when both its mask IoU and its
+text-span IoU with it reach the NMS threshold; an action when its text-span IoU does.
 
-| Threshold | Default | Effect of lowering it |
-|---|---|---|
-| `presence_threshold` | 0.10 | more, noisier candidates |
-| `text_threshold` | 0.45 | wider text spans |
-| `image_threshold` | 0.45 | larger masks |
-| `nms_iou_threshold` | 0.50 | more aggressive de-duplication (0 disables NMS) |
+Every checkpoint stores the thresholds selected for it (`model.config`), and `predict` uses them unless told otherwise:
+
+| Argument | Config field | ConCor-1 | ConCor-2-0.8B | ConCor-2-2B | ConCor-2-4B |
+|---|---|---|---|---|---|
+| `score_threshold`, images | `presence_threshold` | 0.10 | 0.20 | 0.20 | 0.20 |
+| `score_threshold`, videos | `video_presence_threshold` | - | 0.20 | 0.15 | 0.15 |
+| `mask_threshold` | `mask_threshold` | 0.45 | 0.45 | 0.45 | 0.45 |
+| `text_threshold` | `text_threshold` | 0.45 | 0.45 | 0.45 | 0.45 |
+| `nms_iou_threshold` | `nms_iou_threshold` | 0.50 | 0.50 | 0.50 | 0.50 |
+| `action_score_threshold` | `action_presence_threshold` | - | 0.01 | 0.01 | 0.01 |
+| `action_temporal_threshold` | `action_temporal_threshold` | - | 0.05 | 0.05 | 0.10 |
+| `action_text_threshold` | `action_text_threshold` | - | 0.20 | 0.35 | 0.10 |
+
+The score of ConCor-1 is its presence probability. The score of ConCor-2 is the geometric mean of a presence probability
+and an alignment probability, sqrt(presence x alignment), for objects and for actions.
 
 ```python
-# example
-correspondences = predict(model, processor, image, text, presence_threshold=0.1, text_threshold=0.45)
+result = model.predict(processor, image=image, text=text, score_threshold=0.1, mask_threshold=0.5)
 ```
 
+### Step by step, and batches
 
-### Raw outputs
-
-If you want the logits rather than the decoded correspondences:
+`model.predict` runs three steps, which can also be called on their own, for example on a batch of pairs:
 
 ```python
-inputs = processor(images=image, text=text, return_tensors="pt").to("cuda")
-outputs = model(**inputs)
+import torch
+
+batch = processor(text=[text_1, text_2], image=[image_1, image_2])    # or text=text, image=image / video=video
+with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
+    output = model(**processor.model_inputs(batch, model.device))
+results = processor.decode(output, batch)                             # one dict per pair; thresholds as keyword arguments
 ```
+
+The objects of `processor.decode` are in the order of their bridge tokens; `model.predict` sorts them by score.
 
 | Field | Shape | Meaning |
 |---|---|---|
-| `presence_logits` | `(B, 385)` | correspondence presence |
-| `text_mask_logits` | `(B, 385, N_text)` | per-bridge mask over the text tokens |
-| `image_mask_logits` | `(B, 385, N_cells)` | per-bridge mask over image cells, row-major |
-| `image_mask_grid_hw` | `(B, 2)` | `(height, width)` of each sample's cell grid |
+| `presence_logits` | `(B, Q)` | logit of the correspondence score of every object bridge token |
+| `text_mask_logits` | `(B, Q, N_text)` | mask over the text tokens |
+| `mask_logits` | `(B, Q, N_cells)` | mask over the mask cells: frame after frame, each in row-major order |
+| `action_presence_logits` | `(B, A)` | logit of the correspondence score of every action bridge token |
+| `action_text_mask_logits` | `(B, A, N_text)` | mask over the text tokens |
+| `action_temporal_mask_logits` | `(B, A, T)` | mask over the input frames |
 
-So `image_mask_logits[b, q, : h * w].reshape(h, w)` is bridge `q`'s mask map, where one cell covers
-4 px of the processed image. Masks are produced by bilinearly upsampling in logit space to the
-target size, then applying the sigmoid and threshold.
+One mask cell covers 4 x 4 pixels of the processed input. Masks are produced by upsampling the logits bilinearly, then
+applying the sigmoid and the threshold.
 
+### Slow preprocessing
 
-```python
-# Caching the logits and re-thresholding on CPU
-from types import SimpleNamespace
-
-cache = {k: getattr(outputs, k).float().cpu() for k in
-         ("presence_logits", "text_mask_logits", "image_mask_logits", "image_mask_grid_hw")}
-correspondences = processor.post_process_correspondences(
-    SimpleNamespace(**cache), text=text,
-    target_sizes=[(image.height, image.width)], presence_threshold=0.1,
-)[0]
-```
-
-## Input modes
-
-All three are the same call; only the text changes.
-
-```python
-# A caption.
-predict(model, processor, image, "This image depicts a close-up of a brown bear in a natural outdoor setting. The background consists of lush green grass. In the foreground, a large brown bear is positioned centrally.")
-
-# A category list
-predict(model, processor, image, "bear . grass . tree . person")
-#   -> 0.995 ['bear'] ; 0.980 ['grass'] ; absent categories produce no correspondence
-
-# A referring expression
-predict(model, processor, image, "a brown bear in lush green grass")
-```
+On Linux hosts whose transparent huge pages are in `madvise` mode, the large array allocations of NumPy can stall for
+seconds each, which makes video preprocessing and mask decoding many times slower. The scripts of this repository set
+`NUMPY_MADVISE_HUGEPAGE=0` to avoid it; when you call the Python API from your own program, set that variable in the
+environment before NumPy is imported. It does not change any result.
 
 ## Command line
 
-`scripts/run_inference.py` wraps all of the above.
-
 ```bash
-# one pair, with a rendered overlay and a JSON dump
-python scripts/run_inference.py \
-    --image examples/bear.jpg \
-    --text "a brown bear in lush green grass" \
-    --output_dir outputs/
+# an image, with a rendered figure and a JSON file
+python predict.py --model concor2 --image examples/bear.jpg \
+    --text "a brown bear in lush green grass" --output_dir outputs/
 
-# many pairs, batched; --input_json is a list of {"image": path, "text": str}
-python scripts/run_inference.py --input_json examples/examples.json --batch_size 4 --output_dir outputs/
+# a video
+python predict.py --model concor2 --video examples/handstand.mp4 --output_dir outputs/ \
+    --text "A man tries to handstand on a rock. But he flips forward and he struggles to climb up to the rock and then walks to the right."
 
-# a local checkpoint, exact-logit attention, a stricter presence threshold
-python scripts/run_inference.py --model /path/to/ConCor-1 \
-    --attn_implementation flash_attention_2 --presence_threshold 0.1 \
-    --image examples/bear.jpg --text "..."
+# many pairs: a JSON list of {"image" or "video": path, "text": str}
+python predict.py --model concor1 --input_json examples/examples.json --output_dir outputs/
+
+# a local checkpoint and other thresholds
+python predict.py --model concor2 --checkpoint outputs/concor2_0.8b/step40000 \
+    --attn_implementation flash_attention_2 --score_threshold 0.1 --image examples/bear.jpg --text "..."
 ```
 
 | Flag | Default | |
 |---|---|---|
-| `--model` | `UWGZQ/ConCor-1` | Hub id or local directory |
+| `--model` | required | `concor1` or `concor2` |
+| `--checkpoint` | the released model of the family | Hub id or local folder |
 | `--device` | cuda if available | |
-| `--attn_implementation` | `sdpa` | `flash_attention_2` needs `flash-attn` |
-| `--batch_size` | 1 | |
-| `--output_dir` | — | writes `NNN_<stem>.png` per pair plus `correspondences.json` |
-| `--save_html` | off | also writes the grounded text as a standalone HTML fragment |
-| `--figure_width` | 1100 | width of the rendered figure |
-| `--presence_threshold` / `--text_threshold` / `--image_threshold` / `--nms_iou_threshold` | 0.1 / 0.45 / 0.45 / 0.5 | |
+| `--attn_implementation` | `sdpa` | `flash_attention_2` needs `flash-attn`; `sdpa` needs nothing |
+| `--output_dir` | - | writes `NNN_<name>.png` per input and `correspondences.json` |
+| `--save_html` | off | also writes the grounded text as an HTML fragment |
+| `--source_fps` | - | frame rate of a folder of frames given as `--video` |
+| `--score_threshold`, `--mask_threshold`, ... | the checkpoint's | see above |
 
-`correspondences.json` carries the spans, phrases, presence scores and each mask's area fraction —
-the mask pixels themselves live in the PNG.
+`correspondences.json` carries the spans, phrases, scores, action segments and each mask's area fraction; the mask pixels
+are in the figure.
 
 ## Rendering
 
 ```python
-from concor1.visualize import overlay_masks, render_correspondences, render_text_html
+from concor.visualization import render_correspondences, render_video_correspondences, render_text_html
 
-overlay_masks(image, correspondences)                      # image only
-render_correspondences(image, text, correspondences)       # image + grounded text + legend
-render_text_html(text, correspondences)                    # an HTML fragment
+render_correspondences(image, text, result["objects"])                               # image + grounded text + legend
+render_video_correspondences(frames, text, result["objects"], result["actions"])     # frames + text + action timeline
+render_text_html(text, result["objects"] + result["actions"])                        # an HTML fragment
 ```
 
+## Demo
+
+```bash
+pip install -e ".[demo]"
+python demo/app.py --checkpoint UWGZQ/ConCor-2-0.8B
+```

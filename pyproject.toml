@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "concor1"
-version = "1.0.0"
-description = "ConCor-1 — vision-language grounding as bidirectional concept correspondence"
+name = "concor"
+version = "2.0.0"
+description = "ConCor: vision-language grounding as bidirectional concept correspondence (ConCor-1 and ConCor-2)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -15,6 +15,8 @@ keywords = [
     "phrase-grounding",
     "referring-expression-segmentation",
     "open-vocabulary-segmentation",
+    "video-grounding",
+    "temporal-action-grounding",
 ]
 classifiers = [
     "Intended Audience :: Science/Research",
@@ -23,6 +25,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
+# Inference on images and on video frames: what the model, its configuration and its processor import.
 dependencies = [
     "torch>=2.8.0",
     "torchvision>=0.23.0",
@@ -35,16 +38,28 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Reading the released annotation parquets.
-data = ["pyarrow>=14.0", "pycocotools>=2.0.7"]
-# The local Gradio demo.
-demo = ["gradio>=5.0"]
+# Reading video files.
+video = ["decord>=0.6.0"]
+# Data loading, training and evaluation.
+train = ["pyyaml>=6.0", "scipy>=1.10", "pycocotools>=2.0.7", "pyarrow>=14.0", "decord>=0.6.0", "wandb>=0.17"]
+# The local Gradio demo (images and videos).
+demo = ["gradio>=5.0", "decord>=0.6.0"]
+# tools/extract_frames.py: decoding the source videos into the frames that the annotations list.
+frames = ["pyarrow>=14.0", "av>=15.0", "opencv-python>=4.10"]
+# Unit tests and linting.
+dev = ["pytest>=8.0", "ruff>=0.12"]
 
 [project.urls]
 Homepage = "https://uwgzq.github.io/papers/ConCor-1/"
-Model = "https://huggingface.co/UWGZQ/ConCor-1"
-Dataset = "https://huggingface.co/datasets/UWGZQ/ConCor-1-Data"
-Demo = "https://huggingface.co/spaces/UWGZQ/ConCor-1-demo"
+Repository = "https://github.com/RAIVNLab/ConCor"
+Models = "https://huggingface.co/UWGZQ"
 
-[tool.setuptools]
-packages = ["concor1"]
+[tool.setuptools.packages.find]
+include = ["concor*"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["B905"]

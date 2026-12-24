@@ -1,0 +1,52 @@
+# ConCor-2 (Qwen3.5-4B): joint training on images and videos.
+# Launch on 8 GPUs:  torchrun --nproc-per-node 8 train.py --model concor2 --config configs/concor2/train_4b.yaml
+model:
+  name: concor2
+  backbone: Qwen/Qwen3.5-4B
+  # FlashAttention-2 runs on every CUDA GPU. The released checkpoints were trained on H100 GPUs with
+  # FlashAttention-3, which is selected by naming its kernel (needs `pip install kernels`):
+  #   attn_implementation: kernels-community/flash-attn3@e29f138fc363b396e5d2706c8a5f6fa7d36f41e0
+  attn_implementation: flash_attention_2
+
+data:
+  paths: configs/data/paths.yaml
+  mixture: configs/data/mixtures/concor2.yaml
+  long_video_fps: 0.5              # clips longer than 60 s are sampled at 0.5 fps instead of 1 fps
+  long_video_min_duration: 60.0
+  video_max_frames: 35             # training memory cap; evaluation and inference use every 1 fps frame
+  packing: true
+  pack_max_tokens: 16384
+  pack_max_visual_tokens: 10240
+  num_workers: 8
+
+optim:
+  max_steps: 50000                 # length of the learning-rate schedule (warmup, then cosine decay to step 50,000)
+  stop_step: 40000                 # training stops here: the released checkpoint is step 40,000 of the
+                                   # 50,000-step schedule. `stop_step: null` trains the whole schedule
+  grad_accum_steps: 2              # packed rows per GPU and optimizer step
+  head_lr: 4.0e-4
+  presence_lr: 4.0e-4
+  backbone_lr: 5.0e-5
+  warmup_steps: 200
+  lr_final_ratio: 0.05
+  fused_adamw: true                # in-place update: no temporaries of the size of the backbone
+
+loss:
+  normalization: sample
+  text: 2.0
+  mask_bce: 2.0
+  mask_dice: 0.5
+  presence: 2.0
+  action_presence: 2.0
+  action_text: 2.0
+  action_temporal: 2.0
+
+run:
+  output_dir: outputs/concor2_4b
+  seed: 42
+  tune_vision_encoder: true
+  freeze_pretrained_embeddings: true
+  save_interval: 2000
+  save_latest_interval: 200
+  activation_checkpointing: all    # recompute backbone blocks in the backward pass (fits 80 GB GPUs)
+  ddp_gradient_as_bucket_view: true

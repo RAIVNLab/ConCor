@@ -1,0 +1,39 @@
+# ConCor-2-2B: evaluation benchmarks and the inference thresholds selected for the released checkpoint.
+#   python evaluate.py --model concor2 --config configs/concor2/eval_2b.yaml --checkpoint UWGZQ/ConCor-2-2B
+model:
+  name: concor2
+  checkpoint: UWGZQ/ConCor-2-2B
+  attn_implementation: flash_attention_2
+
+data:
+  paths: configs/data/paths.yaml
+  num_workers: 8
+
+# Object correspondences on images. The score of an object or action correspondence is
+# sqrt(presence x alignment), and every `score_threshold` of this file is a threshold on that score.
+image:
+  datasets: [coconut_pancap, groundedref, flickr30k, coco/vocabulary, lvis_minival/vocabulary, entityseg/vocabulary]
+  score_threshold: 0.2
+  mask_threshold: 0.45
+  text_threshold: 0.45
+  nms_iou_threshold: 0.5
+  batch_size: 6
+
+# Object correspondences on videos: frames at 1 fps over the whole clip, no limit on the number of frames.
+video:
+  datasets: [vicas, viposeg_cap, revos, ref_ytvos, ytvis/vocabulary, lvvis/vocabulary, sa_fari/vocabulary]
+  score_threshold: 0.15
+  mask_threshold: 0.45
+  text_threshold: 0.45
+  nms_iou_threshold: 0.5
+  batch_size: 1
+
+# Action correspondences on the same 1 fps frames; duplicates are removed by text-span overlap alone.
+action:
+  datasets: [vicas, viposeg_cap]
+  score_threshold: 0.01
+  temporal_threshold: 0.05
+  text_threshold: 0.35
+  nms_iou_threshold: 0.5
+
+output_dir: outputs/eval/concor2_2b

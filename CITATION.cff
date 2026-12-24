@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use ConCor-1, please cite the following."
+message: "If you use ConCor, please cite the following."
 title: "Vision-Language Grounding as Bidirectional Concept Correspondence"
 authors:
   - family-names: Zhang
@@ -12,7 +12,7 @@ authors:
     given-names: Ranjay
 year: 2026
 url: "https://uwgzq.github.io/papers/ConCor-1/"
-repository-code: "https://github.com/uwGZQ/ConCor-1"
+repository-code: "https://github.com/RAIVNLab/ConCor"
 license: Apache-2.0
 preferred-citation:
   type: article

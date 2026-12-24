@@ -1,3 +1,4 @@
 # Local Gradio demo, on top of the root requirements.txt.
 -r ../requirements.txt
 gradio>=5.0
+decord>=0.6.0          # video input

@@ -1,0 +1,21 @@
+# ConCor-1: evaluation benchmarks and inference thresholds.
+#   python evaluate.py --model concor1 --config configs/concor1/eval.yaml --checkpoint UWGZQ/ConCor-1
+model:
+  name: concor1
+  checkpoint: UWGZQ/ConCor-1
+  attn_implementation: flash_attention_2
+
+data:
+  paths: configs/data/paths.yaml
+  num_workers: 8
+
+image:
+  datasets: [coconut_pancap, groundedref, flickr30k, coco/vocabulary, lvis_minival/vocabulary, entityseg_160/vocabulary]
+  score_threshold: 0.1
+  mask_threshold: 0.45
+  text_threshold: 0.45
+  nms_iou_threshold: 0.5
+  mask_upsampling: probabilities   # the ConCor-1 paper evaluation: sigmoid first, then upsample to the image size
+  batch_size: 6
+
+output_dir: outputs/eval/concor1
