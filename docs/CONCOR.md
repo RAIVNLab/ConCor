@@ -33,7 +33,7 @@ for the other models and [configurations](../configs/README.md) for all checkpoi
 
 ## News
 
-* **2026-12-24** — The [ConCor-2 release](https://github.com/RAIVNLab/ConCor/commit/80f263973a109ec86dfc79c784e7097978b023ec) includes [models](#models), [data](https://huggingface.co/datasets/UWGZQ/ConCor-2-Data) and the training and evaluation code for ConCor-1 and ConCor-2.
+* **2026-12-24** — [ConCor-2](#models) ships with model weights, [data](https://huggingface.co/datasets/UWGZQ/ConCor-2-Data) and the training and evaluation code for ConCor-1 and ConCor-2.
 * **2026** — ConCor-1 is accepted to **NeurIPS 2026**.
 * **2026-08-08** — Release of ConCor-1: [model weights](https://huggingface.co/UWGZQ/ConCor-1), [data](https://huggingface.co/datasets/UWGZQ/ConCor-1-Data) and inference code.
 
@@ -269,8 +269,7 @@ See the [paper](https://arxiv.org/abs/2608.07886) and [project page](https://uwg
 
 ## Repository structure
 
-The [original ConCor repository](https://github.com/RAIVNLab/ConCor) provides the reference implementation.
-Here [ConCor-1](../vlm_grounding/models/concor/) and [ConCor-2](../vlm_grounding/models/concor2/)
+[ConCor-1](../vlm_grounding/models/concor/) and [ConCor-2](../vlm_grounding/models/concor2/)
 register their own [training and evaluation configurations](../configs/README.md). Their
 [shared tasks](../vlm_grounding/models/shared/concor/), [checkpoint code](../vlm_grounding/models/shared/hf/),
 [data readers](../vlm_grounding/data/concor/) and [metrics](../vlm_grounding/evaluation/concor/)

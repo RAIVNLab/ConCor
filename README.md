@@ -9,7 +9,7 @@
 
 ## News
 
-- **2026-12-24** · [ConCor-2](https://github.com/RAIVNLab/ConCor/commit/80f263973a109ec86dfc79c784e7097978b023ec) segments objects and locates actions in one pass over a video.
+- **2026-12-24** · [ConCor-2](docs/CONCOR.md#models) segments objects and locates actions in one pass over a video.
 - **2026-12-05** · [GAM](https://arxiv.org/abs/2612.09057) finds multiple moments in a video that match a single query.
 - **2026-08-08** · [ConCor-1](https://uwgzq.github.io/papers/ConCor-1/) pairs phrases with object masks in images.
 
