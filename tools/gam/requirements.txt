@@ -1,0 +1,24 @@
+# Python 3.11.  Install torch first (CUDA 12.8 build), then this file, then causal-conv1d (see tools/gam/setup_env.sh).
+#   pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
+transformers==5.6.0
+accelerate==1.11.0
+numpy==1.26.4
+scipy==1.17.1
+safetensors==0.8.0
+tokenizers==0.22.2
+PyYAML==6.0.3
+flash-linear-attention==0.5.1
+fla-core==0.5.1
+tilelang==0.1.12
+huggingface-hub==1.23.0
+decord==0.6.0
+av==17.1.0
+opencv-python-headless==4.11.0.86
+einops==0.8.2
+ninja==1.13.0
+Pillow==12.2.0
+psutil>=5.9
+# ConCor-1/2 training datasets and evaluation. FlashAttention-2 remains optional.
+pyarrow==19.0.1
+pycocotools==2.0.11
+pytest

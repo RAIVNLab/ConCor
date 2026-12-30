@@ -1,4 +1,7 @@
-# Data
+# ConCor data
+
+For a single [prediction](INFERENCE.md#command-line), you only need an image or video and text.
+For GAM, see [data preparation](GAM.md#data) and the [path template](../configs/data/gam.yaml).
 
 The training and evaluation data of ConCor-1 and ConCor-2 has two parts:
 
@@ -26,6 +29,34 @@ Only the sources of the datasets you use are needed: evaluating on COCO needs `c
 python tools/visualize_data.py --list                                             # dataset names
 python tools/visualize_data.py --dataset coconut_pancap --split validation --index 0 --output sample.png
 ```
+
+## Train on one dataset
+
+The [ViCaS walkthrough](QUICKSTART.md#train-and-evaluate-on-vicas) selects six clips, extracts
+frames and evaluates a two-step checkpoint. For training alone, use `--source vicas --splits train`
+so the extractor only reads `train/vicas.parquet`. ViCaS requires `ffmpeg` on your `PATH`.
+
+For a short run, choose one row and set `annotations` and the corresponding `media` entry in
+[paths.yaml](../configs/data/paths.yaml).
+
+| Example | File under `annotations` | Media |
+|---|---|---|
+| [ConCor-1](QUICKSTART.md#concor-1) | `train/coconut_pancap.parquet` | `coco` · [COCO training images](#media) |
+| [ConCor-2](QUICKSTART.md#concor-2) | `train/vicas.parquet` | `vicas` · [ViCaS frames](#videos-whose-frames-are-extracted) |
+
+Save the following as `configs/data/mixtures/quick.local.yaml`. For the video example, replace
+`coconut_pancap` with `vicas`.
+
+```yaml
+groups:
+  example:
+    weight: 1.0
+    datasets:
+      coconut_pancap: 1.0
+```
+
+Set `data.mixture=configs/data/mixtures/quick.local.yaml` on the [training command](TRAINING.md).
+Omit that override to use the full mixture.
 
 ## Dataset names
 

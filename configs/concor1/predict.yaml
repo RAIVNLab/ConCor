@@ -1,0 +1,14 @@
+# One image with text, or --input-json containing a list of requests.
+model:
+  name: concor1
+  checkpoint: UWGZQ/ConCor-1
+  device: null
+  attn_implementation: null
+
+input:
+  image: null
+  text: null
+
+thresholds: {}                     # use the checkpoint's thresholds
+output_dir: null
+save_html: false

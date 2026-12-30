@@ -1,0 +1,14 @@
+# A local video and query. No annotation files, evaluation split or training manifest are needed.
+model:
+  name: gam
+  checkpoint: checkpoints/checkpoint_epoch3.pt
+  pretrained_model: weights/Qwen3.5-0.8B
+  device: null
+  decoder: linear_weight_loo
+  max_visual_tokens: null
+
+input:
+  video: null
+  text: null
+
+output_dir: null

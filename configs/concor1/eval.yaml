@@ -1,5 +1,5 @@
 # ConCor-1: evaluation benchmarks and inference thresholds.
-#   python evaluate.py --model concor1 --config configs/concor1/eval.yaml --checkpoint UWGZQ/ConCor-1
+#   python -m vlm_grounding evaluate --model concor1 --config configs/concor1/eval.yaml --checkpoint UWGZQ/ConCor-1
 model:
   name: concor1
   checkpoint: UWGZQ/ConCor-1

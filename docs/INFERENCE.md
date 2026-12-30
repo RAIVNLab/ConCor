@@ -1,4 +1,11 @@
-# Inference
+# ConCor inference
+
+Choose a prediction file for [ConCor-1](../configs/concor1/predict.yaml) or ConCor-2 ([0.8B](../configs/concor2/predict_0.8b.yaml), [2B](../configs/concor2/predict_2b.yaml), [4B](../configs/concor2/predict_4b.yaml)). See [GAM](GAM.md#prediction) for query-based temporal grounding.
+
+```bash
+vlm-grounding predict --model concor1 --image examples/bear.jpg --text "a brown bear"
+vlm-grounding predict --config configs/concor2/predict_2b.yaml --video examples/handstand.mp4 --text "a handstand"
+```
 
 ConCor takes visual input and its paired text and returns every correspondence between a text span and what it refers to.
 One forward pass produces all of them: there is no decoding loop, and `generate()` does not apply.
@@ -10,7 +17,10 @@ One forward pass produces all of them: there is no decoding loop, and `generate(
 
 ## Python API
 
-ConCor-1 and ConCor-2 share one API: a model, a processor and `model.predict`.
+Both models expose `ConCorModel`, `ConCorProcessor` and `model.predict`.
+After [installation](CONCOR.md#installation) you can keep the original `concor` imports below. When working directly
+from source, import the classes from `vlm_grounding.models.concor` and the renderers from
+`vlm_grounding.models.concor.visualization`.
 
 ```python
 from PIL import Image
@@ -20,8 +30,11 @@ checkpoint = "UWGZQ/ConCor-2-0.8B"        # or "UWGZQ/ConCor-1", "UWGZQ/ConCor-2
 model = ConCorModel.from_pretrained(checkpoint).to("cuda").eval()
 processor = ConCorProcessor.from_pretrained(checkpoint)
 
-result = model.predict(processor, image=Image.open("examples/bear.jpg"),
-                       text="a brown bear in lush green grass")
+image = Image.open("examples/bear.jpg").convert("RGB")
+text = "a brown bear in lush green grass"
+result = model.predict(processor, image=image, text=text)
+
+# Video input requires a ConCor-2 checkpoint.
 result = model.predict(processor, video="examples/handstand.mp4",
                        text="A man tries to handstand on a rock. But he flips forward and he struggles "
                             "to climb up to the rock and then walks to the right.")
@@ -33,9 +46,10 @@ the reported results were computed with (it needs `flash-attn`) and gives the sa
 
 ### Without this repository
 
-Every checkpoint stores the three files that define the model (`configuration_concor.py`, `modeling_concor.py`,
-`processing_concor.py`; they are the files of [`concor/`](../concor) with the same names), so `transformers` alone loads
-it:
+A ConCor checkpoint carries the Python code it needs for standalone loading. New checkpoints
+include `configuration_concor.py`, `modeling_concor.py`, `qwen.py` and `processing_concor.py`
+from [the checkpoint modules](../vlm_grounding/models/shared/hf/). Released checkpoints keep their original
+three-file layout. To load a checkpoint from a trusted source, use the Transformers Auto classes.
 
 ```python
 from transformers import AutoModel, AutoProcessor
@@ -173,24 +187,25 @@ environment before NumPy is imported. It does not change any result.
 
 ```bash
 # an image, with a rendered figure and a JSON file
-python predict.py --model concor2 --image examples/bear.jpg \
+vlm-grounding predict --model concor2 --image examples/bear.jpg \
     --text "a brown bear in lush green grass" --output_dir outputs/
 
 # a video
-python predict.py --model concor2 --video examples/handstand.mp4 --output_dir outputs/ \
+vlm-grounding predict --model concor2 --video examples/handstand.mp4 --output_dir outputs/ \
     --text "A man tries to handstand on a rock. But he flips forward and he struggles to climb up to the rock and then walks to the right."
 
 # many pairs: a JSON list of {"image" or "video": path, "text": str}
-python predict.py --model concor1 --input_json examples/examples.json --output_dir outputs/
+vlm-grounding predict --model concor1 --input_json examples/examples.json --output_dir outputs/
 
 # a local checkpoint and other thresholds
-python predict.py --model concor2 --checkpoint outputs/concor2_0.8b/step40000 \
+vlm-grounding predict --model concor2 --checkpoint outputs/concor2_0.8b/step40000 \
     --attn_implementation flash_attention_2 --score_threshold 0.1 --image examples/bear.jpg --text "..."
 ```
 
 | Flag | Default | |
 |---|---|---|
-| `--model` | required | `concor1` or `concor2` |
+| `--model` | inferred from `--config` | `concor1` or `concor2`. Supply the model or a recipe. |
+| `--config` | selected model’s recipe | A full prediction YAML from [the checkpoint table](../configs/README.md) |
 | `--checkpoint` | the released model of the family | Hub id or local folder |
 | `--device` | cuda if available | |
 | `--attn_implementation` | `sdpa` | `flash_attention_2` needs `flash-attn`; `sdpa` needs nothing |

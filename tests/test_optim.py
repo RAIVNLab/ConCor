@@ -1,6 +1,6 @@
 """Learning-rate schedule."""
 
-from concor.engine.optim import cosine_with_warmup
+from vlm_grounding.models.shared.concor.optim import cosine_with_warmup
 
 
 def test_schedule_endpoints():

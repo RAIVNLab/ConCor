@@ -2,7 +2,7 @@
 
 import pytest
 
-from concor.configuration_concor import ConCorConfig, model_preset
+from vlm_grounding.models.shared.hf.configuration_concor import ConCorConfig, model_preset
 
 
 def test_concor1_is_the_default():

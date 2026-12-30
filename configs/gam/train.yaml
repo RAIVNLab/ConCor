@@ -1,0 +1,39 @@
+# Online GAM-High 0.8B. The launcher starts one worker per selected GPU.
+# python -m vlm_grounding train --model gam --config configs/gam/train.yaml run.gpus=1 run.smoke_steps=1
+# To opt into packing and ConCor-2 frame loss, add data.packing=true loss.frame_bce_backend=concor2
+model:
+  name: gam
+  attn_implementation: auto        # auto | sdpa | fa2 | fa3
+  spatial_pooler_num_queries: 16
+
+data:
+  paths: configs/data/gam.yaml
+  manifest: train
+  packing: false
+  token_budget: null               # auto by GPU memory; 384000 on an 80 GiB H100
+  pack_max_tokens: null            # optional packed row limit, independent of video resolution
+  prefetch_gib: 16.0
+  vision_chunk_frames: 64
+
+optim:
+  epochs: 3                        # four logical batches of 16 queries per optimizer update
+  backbone_lr: 1.0e-5
+  head_lr: 1.0e-4
+  pooler_lr: 1.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+
+loss:
+  frame_bce_backend: gam           # gam | concor2
+
+run:
+  name: gam_train                  # folder under output_root in data.paths
+  output_dir: null                 # optional explicit run folder, overrides output_root/name
+  seed: 20260720
+  gpus: null                       # all visible, or 1, 2, 4, 8
+  auto_resume: false
+  save_interval: 100
+  checkpoint_seconds: 1800
+  log_interval: 20
+  smoke_steps: null                # stop early and save checkpoint_smoke.pt in a separate run

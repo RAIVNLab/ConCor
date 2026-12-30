@@ -1,0 +1,26 @@
+# python -m vlm_grounding evaluate --model gam --config configs/gam/eval.yaml --datasets st_evidence_gen
+model:
+  name: gam
+  checkpoint: checkpoints/checkpoint_epoch3.pt
+  attn_implementation: sdpa
+  spatial_pooler_num_queries: 16
+
+data:
+  paths: configs/data/gam.yaml
+  manifest: eval
+  token_budget: 640000
+  prefetch_gib: 32.0
+  vision_chunk_frames: 64
+
+grounding:
+  # null selects all evaluation sets already in the manifest, or prepares the full set on first use.
+  # For a subset, use e.g. [st_evidence_gen, procobject, soccer] or pass --datasets.
+  datasets: null
+  frame_bce_backend: gam           # affects diagnostic loss only, never changes the paper decoder
+
+run:
+  name: gam_eval
+  gpus: null                       # all visible, or 1, 2, 4, 8
+  smoke_limit: null                # first N queries per dataset, skip scoring
+
+output_dir: null                   # explicit run folder, otherwise output_root/name

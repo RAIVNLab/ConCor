@@ -1,29 +1,39 @@
 cff-version: 1.2.0
-message: "If you use ConCor, please cite the following."
-title: "Vision-Language Grounding as Bidirectional Concept Correspondence"
+message: "Please cite the papers for the models you use. The README includes BibTeX entries."
+title: "VLM Grounding"
+type: software
 authors:
-  - family-names: Zhang
-    given-names: Jieyu
-  - family-names: Gao
-    given-names: Ziqi
-  - family-names: Zettlemoyer
-    given-names: Luke
-  - family-names: Krishna
-    given-names: Ranjay
-year: 2026
-url: "https://uwgzq.github.io/papers/ConCor-1/"
-repository-code: "https://github.com/RAIVNLab/ConCor"
+  - name: "VLM Grounding contributors"
 license: Apache-2.0
-preferred-citation:
-  type: article
-  title: "Vision-Language Grounding as Bidirectional Concept Correspondence"
-  authors:
-    - family-names: Zhang
-      given-names: Jieyu
-    - family-names: Gao
-      given-names: Ziqi
-    - family-names: Zettlemoyer
-      given-names: Luke
-    - family-names: Krishna
-      given-names: Ranjay
-  year: 2026
+references:
+  - type: conference-paper
+    title: "Vision-Language Grounding as Bidirectional Concept Correspondence"
+    authors:
+      - family-names: Zhang
+        given-names: Jieyu
+      - family-names: Gao
+        given-names: Ziqi
+      - family-names: Zettlemoyer
+        given-names: Luke
+      - family-names: Krishna
+        given-names: Ranjay
+    conference:
+      name: "NeurIPS 2026"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.07886"
+  - type: article
+    title: "Now You See It, Now you Ground It: Temporal Grounding with Vision-Language Models"
+    authors:
+      - family-names: Hu
+        given-names: Zhengyu
+      - family-names: Zhang
+        given-names: Jieyu
+      - family-names: Gao
+        given-names: Ziqi
+      - family-names: Krishna
+        given-names: Ranjay
+      - family-names: Poovendran
+        given-names: Radha
+    journal: arXiv
+    year: 2026
+    url: "https://arxiv.org/abs/2612.09057"

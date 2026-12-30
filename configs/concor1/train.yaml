@@ -1,5 +1,5 @@
 # ConCor-1 (Qwen3.5-0.8B): image-text training.
-# Launch on 8 GPUs:  torchrun --nproc-per-node 8 train.py --model concor1 --config configs/concor1/train.yaml
+# Launch on 8 GPUs:  torchrun --nproc-per-node 8 -m vlm_grounding train --model concor1 --config configs/concor1/train.yaml
 model:
   name: concor1
   backbone: Qwen/Qwen3.5-0.8B

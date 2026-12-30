@@ -1,4 +1,5 @@
 """The model, its configuration and its processor are stored with every checkpoint as remote code."""
+# Modified for GAM's Transformers 5.6 environment and CPU tests on CUDA hosts.
 
 import ast
 import sys
@@ -9,11 +10,21 @@ import torch
 from transformers import AutoConfig, AutoModel, dynamic_module_utils
 from transformers.models.qwen3_5.configuration_qwen3_5 import Qwen3_5Config
 
-from concor import ConCorConfig, ConCorModel
+from vlm_grounding.models.concor import ConCorConfig, ConCorModel
 
-PACKAGE = Path(__file__).resolve().parent.parent / "concor"
-CORE_FILES = ("configuration_concor.py", "modeling_concor.py", "processing_concor.py")
+PACKAGE = Path(__file__).resolve().parent.parent / "vlm_grounding" / "models" / "shared" / "hf"
+CORE_FILES = ("configuration_concor.py", "modeling_concor.py", "processing_concor.py", "qwen.py")
 ALLOWED_PACKAGES = {"numpy", "torch", "PIL", "transformers"}
+
+
+@pytest.fixture(autouse=True)
+def cpu_tiny_model(monkeypatch):
+    # These tiny inputs are on CPU. Transformers selects fused kernels based on
+    # their availability at import time even if the model is constructed on CPU.
+    from transformers.models.qwen3_5 import modeling_qwen3_5 as qwen
+
+    for name in ("FusedRMSNormGated", "causal_conv1d_fn", "chunk_gated_delta_rule"):
+        monkeypatch.setattr(qwen, name, None)
 
 
 def imported_modules(path):
@@ -126,7 +137,7 @@ def test_saved_checkpoint_loads_as_remote_code(tmp_path, monkeypatch):
 
     model = tiny_model()
     model.save_pretrained(checkpoint)
-    for name in ("configuration_concor.py", "modeling_concor.py"):
+    for name in ("configuration_concor.py", "modeling_concor.py", "qwen.py"):
         assert (checkpoint / name).read_bytes() == (PACKAGE / name).read_bytes()
 
     config = AutoConfig.from_pretrained(checkpoint, trust_remote_code=True)
@@ -134,7 +145,13 @@ def test_saved_checkpoint_loads_as_remote_code(tmp_path, monkeypatch):
         "AutoConfig": "configuration_concor.ConCorConfig",
         "AutoModel": "modeling_concor.ConCorModel",
     }
-    remote = AutoModel.from_pretrained(checkpoint, trust_remote_code=True).eval()
+    # Reproduce a consumer without the package registered. In 5.6, an explicit
+    # local AutoModel registration takes priority over remote code.
+    from transformers.models.auto.configuration_auto import CONFIG_MAPPING
+    with monkeypatch.context() as isolated:
+        isolated.delitem(CONFIG_MAPPING._extra_content, ConCorConfig.model_type)
+        isolated.delitem(AutoModel._model_mapping._extra_content, ConCorConfig)
+        remote = AutoModel.from_pretrained(checkpoint, trust_remote_code=True).eval()
     assert type(remote).__module__.startswith("transformers_modules.") and type(remote).__name__ == "ConCorModel"
     local = ConCorModel.from_pretrained(checkpoint).eval()
     for name, tensor in model.state_dict().items():

@@ -1,5 +1,5 @@
 # ConCor-2-4B: evaluation benchmarks and the inference thresholds selected for the released checkpoint.
-#   python evaluate.py --model concor2 --config configs/concor2/eval_4b.yaml --checkpoint UWGZQ/ConCor-2-4B
+#   python -m vlm_grounding evaluate --model concor2 --config configs/concor2/eval_4b.yaml --checkpoint UWGZQ/ConCor-2-4B
 model:
   name: concor2
   checkpoint: UWGZQ/ConCor-2-4B
