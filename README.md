@@ -1,11 +1,16 @@
 <div align="center">
   <br>
-  <img src="docs/assets/vlm-grounding-logo.png" width="414" alt="VLM Grounding"><br>
-  <strong>Spatial and temporal grounding with vision-language models</strong>
+  <img src="docs/assets/vlm-grounding-logo.png" width="414" alt="VLM Grounding">
 
 [Model Series](#model-series) · [Quick Start](docs/QUICKSTART.md) · [Datasets](#datasets) · [Predict](#predict) · [Train](#train) · [Evaluate](#evaluate)
 
 </div>
+
+## Overview
+
+This repository brings together ConCor-1, ConCor-2, and GAM-1, a series of projects exploring how pretrained vision-language models (VLMs) can be turned into fast and accurate grounding models.
+
+Our key idea is simple: leverage the rich multimodal representations of pretrained VLMs and formulate grounding as parallel, structured prediction. This enables precise spatial and temporal grounding across images and videos without the overhead of autoregressive decoding.
 
 ## News
 
