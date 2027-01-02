@@ -249,7 +249,7 @@ JointF1 (%) on the validation sets. Each ConCor-2 checkpoint is evaluated with t
 | Qwen3.5-0.8B | 1.0 | 0.6 |
 | Qwen3.5-2B | 1.2 | 0.9 |
 | Qwen3.5-4B | 10.1 | 13.1 |
-| Qwen3.5-0.8B-FT | 48.5 | 64.5 |
+| Qwen3.5-0.8B-FT | 57.3 | 70.1 |
 | **ConCor-2-0.8B** | 67.4 | 84.0 |
 | **ConCor-2-2B** | 69.4 | 85.5 |
 | **ConCor-2-4B** | 72.0 | **88.9** |

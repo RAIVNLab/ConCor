@@ -104,96 +104,94 @@ them on the command line, e.g. `image.score_threshold=0.1`.
 
 ## Results of the released checkpoints
 
-The original ConCor release reports the following results with each checkpoint’s evaluation file (in percent; one A100,
-`flash_attention_2`). GroundedRef-Video is the union of ReVOS and Ref-YT-VOS.
-The [ConCor results](CONCOR.md#results) report the original evaluation on other machines, including the
-ConCor-1 paper results. The two evaluations agree within the tolerance given under [Reproducibility](#reproducibility).
+The tables list the results reported in the ConCor-2 paper and, for ConCor-1, in the ConCor-1 paper (in percent). The
+evaluation files reproduce them within 0.35 points. GroundedRef-Video is the union of ReVOS and Ref-YT-VOS.
 
 ### ConCor-2-0.8B
 
 | Images | Samples | JointF1 | MaskF1 | TextF1 | mJS | mMaskIoU | mSpanIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | COCONut-PanCap | 2,213 | 88.0 | 90.8 | 92.7 | 89.4 | 86.2 | 96.2 |
-| GroundedRef | 2,025 | 74.6 | 79.3 | 81.4 | 76.2 | 74.3 | 85.1 |
-| Flickr30k | 2,002 | 90.3 | 91.2 | 94.1 | 92.0 | 88.5 | 98.1 |
-| COCO | 4,952 | 69.3 | 71.8 | 80.2 | 75.2 | 69.9 | 88.7 |
-| LVIS-minival | 4,726 | 28.6 | 42.1 | 32.5 | 37.5 | 51.2 | 41.9 |
-| EntitySeg | 1,324 | 38.0 | 56.5 | 44.2 | 37.6 | 50.4 | 43.1 |
+| GroundedRef | 2,025 | 74.5 | 79.2 | 81.4 | 76.3 | 74.4 | 85.1 |
+| Flickr30k | 2,002 | 90.3 | 91.2 | 94.0 | 92.0 | 88.6 | 98.1 |
+| COCO | 4,952 | 69.3 | 71.8 | 80.2 | 75.2 | 69.8 | 88.7 |
+| LVIS-minival | 4,726 | 28.6 | 42.2 | 32.5 | 37.5 | 51.2 | 42.0 |
+| EntitySeg | 1,324 | 38.1 | 56.4 | 44.4 | 37.8 | 50.4 | 43.2 |
 
 | Videos | Samples | JointF1 | MaskF1 | TextF1 | mJS | mMaskIoU | mSpanIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ViCaS | 704 | 75.5 | 77.3 | 91.5 | 77.8 | 70.1 | 94.6 |
-| VIPOSeg-Cap | 344 | 74.0 | 75.2 | 90.3 | 78.4 | 70.7 | 94.4 |
-| GroundedRef-Video | 930 | 66.4 | 69.1 | 80.3 | 72.2 | 68.1 | 87.4 |
-| YT-VIS | 421 | 81.2 | 85.5 | 86.3 | 81.8 | 78.9 | 91.7 |
-| LV-VIS | 836 | 40.9 | 70.4 | 42.8 | 38.0 | 61.2 | 40.3 |
-| SA-FARI | 832 | 39.0 | 77.9 | 40.9 | 37.8 | 67.9 | 41.7 |
+| ViCaS | 704 | 75.6 | 77.5 | 91.5 | 77.7 | 70.1 | 94.6 |
+| VIPOSeg-Cap | 344 | 73.9 | 75.2 | 90.3 | 78.4 | 70.7 | 94.4 |
+| GroundedRef-Video | 930 | 66.3 | 69.1 | 80.4 | 72.3 | 68.1 | 87.5 |
+| YT-VIS | 421 | 80.9 | 85.4 | 86.2 | 81.7 | 78.9 | 91.7 |
+| LV-VIS | 836 | 40.9 | 70.5 | 42.8 | 37.9 | 61.2 | 40.2 |
+| SA-FARI | 832 | 39.1 | 78.0 | 41.0 | 37.8 | 67.9 | 41.7 |
 
 | Actions | Samples | JointF1 | TemporalF1 | TextF1 | mJS | mTemporalIoU | mSpanIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ViCaS | 701 | 67.3 | 75.1 | 83.1 | 63.1 | 62.6 | 78.2 |
-| VIPOSeg-Cap | 309 | 84.0 | 87.2 | 92.8 | 82.7 | 81.9 | 92.5 |
+| ViCaS | 701 | 67.4 | 75.2 | 83.1 | 63.2 | 62.7 | 78.2 |
+| VIPOSeg-Cap | 309 | 84.0 | 87.1 | 92.8 | 82.7 | 81.9 | 92.5 |
 
 ### ConCor-2-2B
 
 | Images | Samples | JointF1 | MaskF1 | TextF1 | mJS | mMaskIoU | mSpanIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| COCONut-PanCap | 2,213 | 89.6 | 92.5 | 93.5 | 90.4 | 87.7 | 96.4 |
-| GroundedRef | 2,025 | 77.3 | 81.1 | 83.3 | 79.1 | 76.7 | 87.3 |
+| COCONut-PanCap | 2,213 | 89.7 | 92.5 | 93.5 | 90.4 | 87.7 | 96.4 |
+| GroundedRef | 2,025 | 77.4 | 81.1 | 83.3 | 79.1 | 76.7 | 87.3 |
 | Flickr30k | 2,002 | 91.7 | 92.6 | 94.7 | 93.5 | 90.3 | 98.5 |
 | COCO | 4,952 | 73.1 | 74.8 | 82.5 | 78.4 | 72.5 | 91.3 |
 | LVIS-minival | 4,726 | 31.7 | 44.7 | 35.7 | 42.5 | 55.1 | 47.5 |
-| EntitySeg | 1,324 | 44.6 | 62.1 | 51.1 | 44.9 | 56.8 | 50.6 |
+| EntitySeg | 1,324 | 44.5 | 62.1 | 51.0 | 44.9 | 56.8 | 50.6 |
 
 | Videos | Samples | JointF1 | MaskF1 | TextF1 | mJS | mMaskIoU | mSpanIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ViCaS | 704 | 78.6 | 80.1 | 91.7 | 81.9 | 74.4 | 96.6 |
-| VIPOSeg-Cap | 344 | 76.3 | 77.5 | 90.9 | 81.6 | 74.2 | 96.1 |
-| GroundedRef-Video | 930 | 69.7 | 72.0 | 81.3 | 75.5 | 71.5 | 89.0 |
-| YT-VIS | 421 | 84.3 | 86.5 | 88.9 | 85.4 | 80.6 | 94.6 |
-| LV-VIS | 836 | 52.1 | 78.1 | 54.1 | 51.7 | 71.6 | 54.3 |
-| SA-FARI | 832 | 53.1 | 83.1 | 56.0 | 50.8 | 73.5 | 56.6 |
+| ViCaS | 704 | 78.7 | 80.2 | 91.6 | 81.9 | 74.4 | 96.6 |
+| VIPOSeg-Cap | 344 | 76.4 | 77.6 | 90.9 | 81.6 | 74.2 | 96.2 |
+| GroundedRef-Video | 930 | 69.5 | 71.9 | 81.2 | 75.4 | 71.5 | 89.0 |
+| YT-VIS | 421 | 84.3 | 86.5 | 88.8 | 85.4 | 80.6 | 94.6 |
+| LV-VIS | 836 | 52.2 | 78.2 | 54.2 | 51.7 | 71.8 | 54.3 |
+| SA-FARI | 832 | 53.2 | 83.1 | 56.2 | 50.9 | 73.5 | 56.7 |
 
 | Actions | Samples | JointF1 | TemporalF1 | TextF1 | mJS | mTemporalIoU | mSpanIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ViCaS | 701 | 69.4 | 75.9 | 83.6 | 64.7 | 64.0 | 78.9 |
-| VIPOSeg-Cap | 309 | 85.6 | 87.8 | 92.9 | 84.3 | 83.2 | 92.4 |
+| ViCaS | 701 | 69.4 | 76.0 | 83.6 | 64.8 | 64.0 | 79.0 |
+| VIPOSeg-Cap | 309 | 85.5 | 87.7 | 92.9 | 84.2 | 83.0 | 92.4 |
 
 ### ConCor-2-4B
 
 | Images | Samples | JointF1 | MaskF1 | TextF1 | mJS | mMaskIoU | mSpanIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| COCONut-PanCap | 2,213 | 89.7 | 92.5 | 93.4 | 90.8 | 88.0 | 96.5 |
+| COCONut-PanCap | 2,213 | 89.7 | 92.5 | 93.3 | 90.8 | 88.0 | 96.5 |
 | GroundedRef | 2,025 | 76.2 | 81.3 | 81.5 | 77.0 | 75.2 | 84.0 |
-| Flickr30k | 2,002 | 92.4 | 93.1 | 94.9 | 93.8 | 90.7 | 98.6 |
-| COCO | 4,952 | 73.3 | 75.0 | 82.5 | 79.1 | 73.1 | 91.9 |
-| LVIS-minival | 4,726 | 31.9 | 44.7 | 35.7 | 42.2 | 54.9 | 47.3 |
-| EntitySeg | 1,324 | 44.3 | 62.4 | 51.4 | 45.5 | 57.7 | 51.6 |
+| Flickr30k | 2,002 | 92.3 | 93.0 | 94.9 | 93.8 | 90.7 | 98.6 |
+| COCO | 4,952 | 73.3 | 75.0 | 82.4 | 79.1 | 73.1 | 91.9 |
+| LVIS-minival | 4,726 | 31.8 | 44.7 | 35.6 | 42.2 | 54.9 | 47.3 |
+| EntitySeg | 1,324 | 44.3 | 62.5 | 51.4 | 45.5 | 57.6 | 51.6 |
 
 | Videos | Samples | JointF1 | MaskF1 | TextF1 | mJS | mMaskIoU | mSpanIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | ViCaS | 704 | 80.7 | 82.1 | 93.1 | 82.8 | 75.5 | 97.5 |
 | VIPOSeg-Cap | 344 | 79.2 | 80.0 | 93.3 | 81.8 | 74.4 | 95.8 |
-| GroundedRef-Video | 930 | 71.8 | 74.3 | 83.3 | 77.2 | 73.3 | 90.1 |
-| YT-VIS | 421 | 85.8 | 88.6 | 89.4 | 84.9 | 81.1 | 93.4 |
+| GroundedRef-Video | 930 | 71.8 | 74.3 | 83.3 | 77.2 | 73.2 | 90.1 |
+| YT-VIS | 421 | 85.9 | 88.8 | 89.3 | 84.9 | 81.0 | 93.3 |
 | LV-VIS | 836 | 51.1 | 77.8 | 53.2 | 50.0 | 70.7 | 53.2 |
 | SA-FARI | 832 | 52.6 | 83.1 | 55.8 | 50.9 | 73.6 | 56.4 |
 
 | Actions | Samples | JointF1 | TemporalF1 | TextF1 | mJS | mTemporalIoU | mSpanIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ViCaS | 701 | 72.0 | 77.1 | 86.0 | 67.0 | 65.0 | 81.3 |
+| ViCaS | 701 | 72.0 | 77.2 | 86.1 | 67.0 | 65.0 | 81.3 |
 | VIPOSeg-Cap | 309 | 88.9 | 90.4 | 94.5 | 87.4 | 85.6 | 95.5 |
 
 ### ConCor-1
 
 | Images | Samples | JointF1 | MaskF1 | TextF1 | mJS | mMaskIoU | mSpanIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| COCONut-PanCap | 2,213 | 88.8 | 91.9 | 93.3 | 89.5 | 87.0 | 95.7 |
-| GroundedRef | 2,025 | 70.3 | 76.4 | 78.9 | 69.5 | 68.7 | 78.8 |
-| Flickr30k | 2,002 | 91.4 | 92.4 | 95.1 | 91.6 | 88.5 | 97.2 |
+| COCONut-PanCap | 2,213 | 88.8 | 91.9 | 93.4 | 89.5 | 87.0 | 95.7 |
+| GroundedRef | 2,025 | 70.3 | 76.4 | 78.7 | 69.6 | 68.8 | 78.7 |
+| Flickr30k | 2,002 | 91.4 | 92.4 | 95.1 | 91.8 | 88.6 | 97.4 |
 | COCO | 4,952 | 72.4 | 74.3 | 81.0 | 79.8 | 74.2 | 92.7 |
-| LVIS-minival | 4,726 | 29.9 | 41.3 | 33.8 | 39.8 | 51.4 | 45.0 |
-| EntitySeg | 1,190 | 49.8 | 59.9 | 59.2 | 49.1 | 53.7 | 57.6 |
+| LVIS-minival | 4,726 | 29.9 | 41.4 | 33.8 | 39.8 | 51.4 | 45.0 |
+| EntitySeg | 1,190 | 49.8 | 59.9 | 59.1 | 48.9 | 53.7 | 57.4 |
 
 ## Reproducibility
 
