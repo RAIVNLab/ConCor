@@ -33,7 +33,7 @@ for the other models and [configurations](../configs/README.md) for all checkpoi
 
 ## News
 
-* **2026-12-24** — [ConCor-2](#models) ships with model weights, [data](https://huggingface.co/datasets/UWGZQ/ConCor-2-Data) and the training and evaluation code for ConCor-1 and ConCor-2.
+* **2026-12-24** — Release of **ConCor-2**: [models](#models), [data](https://huggingface.co/datasets/UWGZQ/ConCor-2-Data), and the training and evaluation code. Release of the training and evaluation code of **ConCor-1**.
 * **2026** — ConCor-1 is accepted to **NeurIPS 2026**.
 * **2026-08-08** — Release of ConCor-1: [model weights](https://huggingface.co/UWGZQ/ConCor-1), [data](https://huggingface.co/datasets/UWGZQ/ConCor-1-Data) and inference code.
 
@@ -265,7 +265,7 @@ JointF1 (%) on the validation sets. Each ConCor-2 checkpoint is evaluated with t
 | Image-category | LVIS-minival | **29.9** | **39.8** |
 | Image-category | EntitySeg | **49.8** | **48.9** |
 
-See the [paper](https://arxiv.org/abs/2608.07886) and [project page](https://uwgzq.github.io/papers/ConCor-1/) for full comparisons and evaluation details.
+See the [paper](https://uwgzq.github.io/papers/ConCor-1/) and [project page](https://uwgzq.github.io/papers/ConCor-1/) for full comparisons and evaluation details.
 
 ## Repository structure
 

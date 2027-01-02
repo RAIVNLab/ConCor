@@ -2,7 +2,7 @@
   <br>
   <img src="docs/assets/vlm-grounding-logo.png" width="414" alt="VLM Grounding">
 
-[Model Series](#model-series) · [Quick Start](docs/QUICKSTART.md) · [Datasets](#datasets) · [Predict](#predict) · [Train](#train) · [Evaluate](#evaluate)
+[Quick Start](docs/QUICKSTART.md) · [Datasets](#datasets) · [Predict](#predict) · [Train](#train) · [Evaluate](#evaluate)
 
 </div>
 
@@ -14,10 +14,11 @@ Our key idea is simple: leverage the rich multimodal representations of pretrain
 
 ## News
 
-- **2026-12-24** · [ConCor-2](docs/CONCOR.md#models) segments objects and locates actions in one pass over a video.
-- **2026-12-05** · [GAM](https://arxiv.org/abs/2612.09057) finds multiple moments in a video that match a single query.
-- **2026-08-08** · [ConCor-1](https://uwgzq.github.io/papers/ConCor-1/) pairs phrases with object masks in images.
+- **2026-12-24** · Release of [ConCor-2](docs/CONCOR.md#models).
+- **2026-12-05** · Release of [GAM](https://arxiv.org/abs/2612.09057).
+- **2026-08-08** · Release of [ConCor-1](https://uwgzq.github.io/papers/ConCor-1/).
 
+<!--
 ## Model Series
 
 ### [ConCor-1](docs/CONCOR.md)
@@ -40,6 +41,7 @@ ConCor-2 outlines the man in each sampled frame and maps action phrases to time 
 The timeline shows him shoveling twice, before and after the fall.
 
 [![ConCor-2 maps object phrases to masks across video frames and action phrases such as “slips” and “gets up” to time intervals.](docs/assets/concor2-overview.png)](docs/assets/concor2-overview.png)
+-->
 
 ## Getting Started
 
