@@ -1,17 +1,18 @@
-# Training
+# ConCor training
 
-`train.py` trains both model families. `--model` selects the family (`concor1` or `concor2`) and `--config` a recipe from
-[`configs/`](../configs); the recipe's `model.name` must match `--model`.
+Choose a ConCor model with `--model` or point `--config` to its [training recipe](../configs/README.md).
+ConCor-2 has a separate file for each backbone. Using `--model concor2` alone selects `train_0.8b.yaml`.
+For query-based temporal grounding, see [GAM training](GAM.md#training).
 
 ```bash
 # ConCor-2, Qwen3.5-0.8B, 8 GPUs
-torchrun --nproc-per-node 8 train.py --model concor2 --config configs/concor2/train_0.8b.yaml
+torchrun --nproc-per-node 8 --module vlm_grounding train --model concor2 --config configs/concor2/train_0.8b.yaml
 
 # ConCor-1, 8 GPUs
-torchrun --nproc-per-node 8 train.py --model concor1 --config configs/concor1/train.yaml
+torchrun --nproc-per-node 8 --module vlm_grounding train --model concor1 --config configs/concor1/train.yaml
 
 # one GPU, a few steps, to check the setup
-python train.py --model concor2 --config configs/concor2/train_0.8b.yaml optim.max_steps=20 run.output_dir=outputs/debug
+vlm-grounding train --model concor2 --config configs/concor2/train_0.8b.yaml optim.max_steps=20 run.output_dir=outputs/debug
 ```
 
 Before the first run, download the annotations and the source media and fill in
@@ -21,12 +22,12 @@ Before the first run, download the annotations and the source media and fill in
 
 | Recipe | Model | Schedule | Stops at | Samples per step | GPUs (80 GB) |
 |---|---|---|---|---|---|
-| `configs/concor1/train.yaml` | ConCor-1 | 100K steps | 100K | 96 image-text pairs (8 GPUs x 3 x 4 accumulation steps) | 8 |
-| `configs/concor2/train_0.8b.yaml` | ConCor-2-0.8B | 50K steps | 40K | 16 packed rows of 16,384 tokens (8 GPUs x 2) | 8 |
-| `configs/concor2/train_2b.yaml` | ConCor-2-2B | 50K steps | 40K | same | 8 |
-| `configs/concor2/train_4b.yaml` | ConCor-2-4B | 50K steps | 40K | same | 8 |
+| [`configs/concor1/train.yaml`](../configs/concor1/train.yaml) | ConCor-1 | 100K steps | 100K | 96 image-text pairs (8 GPUs x 3 x 4 accumulation steps) | 8 |
+| [`configs/concor2/train_0.8b.yaml`](../configs/concor2/train_0.8b.yaml) | ConCor-2-0.8B | 50K steps | 40K | 16 packed rows of 16,384 tokens (8 GPUs x 2) | 8 |
+| [`configs/concor2/train_2b.yaml`](../configs/concor2/train_2b.yaml) | ConCor-2-2B | 50K steps | 40K | same | 8 |
+| [`configs/concor2/train_4b.yaml`](../configs/concor2/train_4b.yaml) | ConCor-2-4B | 50K steps | 40K | same | 8 |
 
-All recipes use AdamW (betas 0.9 / 0.95, no weight decay), a peak learning rate of 4e-4 for the heads and 5e-5 for the
+All ConCor recipes use AdamW (betas 0.9 / 0.95, no weight decay), a peak learning rate of 4e-4 for the heads and 5e-5 for the
 backbone, 200 warmup steps, a cosine decay to 5 % of the peak, and gradient clipping at 1.0. The backbone runs in bfloat16
 and the prediction heads in float32.
 
@@ -122,7 +123,7 @@ ConCor-1 was trained on padded batches (`data.packing: false`), which is the def
 turned on for it as well:
 
 ```bash
-torchrun --nproc-per-node 8 train.py --model concor1 --config configs/concor1/train.yaml \
+torchrun --nproc-per-node 8 --module vlm_grounding train --model concor1 --config configs/concor1/train.yaml \
     data.packing=true loss.normalization=sample optim.grad_accum_steps=2
 ```
 
@@ -131,21 +132,21 @@ one optimizer step.
 
 ## Checkpoints and resuming
 
-A checkpoint folder `step<N>/` contains the model (`config.json`, `model.safetensors`), the tokenizer and the image and
-video processors, the optimizer state, and the state of the data stream of every GPU process. It also contains the three
-files `configuration_concor.py`, `modeling_concor.py` and `processing_concor.py`, so the folder loads in three ways: with
-`ConCorModel.from_pretrained` / `ConCorProcessor.from_pretrained`, with `evaluate.py` / `predict.py`, and, without this
-repository, with `AutoModel` / `AutoProcessor` and `trust_remote_code=True` ([INFERENCE.md](INFERENCE.md)). A model whose
-mixture holds no video dataset stores no video processor and takes images only.
+A complete `step<N>/` folder contains model weights, configuration, tokenizer, processors, optimizer state
+and one data-stream state per rank. New checkpoints bundle `configuration_concor.py`, `modeling_concor.py`,
+`qwen.py` and `processing_concor.py`. Older ConCor releases include their own three-file implementation.
+Load either format with `ConCorModel.from_pretrained` and `ConCorProcessor.from_pretrained`, pass the folder to
+`vlm-grounding evaluate` or `vlm-grounding predict`, or use the [Transformers Auto API](INFERENCE.md#without-this-repository).
+A training mixture without video data produces an image-only processor.
 
-Starting `train.py` again with the same `run.output_dir` resumes from the newest complete checkpoint and continues the
+Starting `vlm-grounding train` again with the same `run.output_dir` resumes from the newest complete checkpoint and continues the
 same data stream, provided the number of GPUs and loader workers is unchanged.
 
 To fine-tune a released checkpoint, download it and start a new run from its weights with `run.init_checkpoint`:
 
 ```bash
 hf download UWGZQ/ConCor-2-0.8B --local-dir checkpoints/ConCor-2-0.8B
-python train.py --model concor2 --config configs/concor2/train_0.8b.yaml \
+vlm-grounding train --model concor2 --config configs/concor2/train_0.8b.yaml \
     run.init_checkpoint=checkpoints/ConCor-2-0.8B run.output_dir=outputs/finetune
 ```
 
@@ -155,7 +156,7 @@ python train.py --model concor2 --config configs/concor2/train_0.8b.yaml \
 
 | Value | Needs | Use |
 |---|---|---|
-| `flash_attention_2` | `flash-attn` | the default of the recipes; runs on every CUDA GPU |
+| `flash_attention_2` | `flash-attn` | default for ConCor train and eval on supported hardware |
 | `kernels-community/flash-attn3@e29f138fc363b396e5d2706c8a5f6fa7d36f41e0` | `pip install kernels` (the kernel is downloaded from the Hub), an H100-class GPU | FlashAttention-3 |
 | `sdpa` | nothing | evaluation and inference without extra packages |
 
@@ -165,11 +166,11 @@ through their variable-length interface.
 
 ```bash
 pip install kernels
-torchrun --nproc-per-node 8 train.py --model concor2 --config configs/concor2/train_0.8b.yaml \
+torchrun --nproc-per-node 8 --module vlm_grounding train --model concor2 --config configs/concor2/train_0.8b.yaml \
     model.attn_implementation=kernels-community/flash-attn3@e29f138fc363b396e5d2706c8a5f6fa7d36f41e0
 ```
 
-The same value works for `evaluate.py` (`model.attn_implementation=...`) and for `from_pretrained(...,
+The same value works for `vlm-grounding evaluate` (`model.attn_implementation=...`) and for `from_pretrained(...,
 attn_implementation=...)`.
 
 ## Memory

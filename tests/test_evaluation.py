@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 import torch
 
-from concor.evaluation import ActionEvaluator, ImageEvaluator
-from concor.evaluation.metrics import correspondence_metrics_from_iou
-from concor.processing_concor import (
+from vlm_grounding.evaluation.concor import ActionEvaluator, ImageEvaluator
+from vlm_grounding.evaluation.concor.metrics import correspondence_metrics_from_iou
+from vlm_grounding.models.shared.hf.processing_concor import (
     ObjectThresholds,
     decode_image_masks,
     decode_text_spans,

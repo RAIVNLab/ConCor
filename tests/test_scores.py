@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import torch
 
-from concor.processing_concor import (
+from vlm_grounding.models.shared.hf.processing_concor import (
     ActionThresholds,
     action_correspondences,
     correspondence_scores,

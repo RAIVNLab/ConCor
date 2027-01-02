@@ -1,13 +1,12 @@
-# ConCor requirements (inference). `pip install -e .` installs the same set; add ".[train]" for
-# data loading, training and evaluation.
-#
+# Pinned ConCor environment. For both task families see tools/gam/requirements.txt.
 # Install torch / torchvision first if you need a specific CUDA build, e.g.
 #   pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
 # The released checkpoints were trained and evaluated with torch 2.8.0 / cu128.
 
 torch>=2.8.0
 torchvision>=0.23.0
-transformers==5.3.0
+transformers==5.6.2
+pyyaml>=6.0
 
 safetensors>=0.4.0
 huggingface_hub>=0.30.0
@@ -19,7 +18,7 @@ flash-linear-attention>=0.4.1
 
 # --- Optional -----------------------------------------------------------------
 #   decord>=0.6.0          reading video files (frames can also be passed directly)
-#   pyyaml, scipy, pycocotools, pyarrow, wandb
+#   scipy, pycocotools, pyarrow, wandb
 #                          data loading, training and evaluation: `pip install -e ".[train]"`
 #
 # Both of the following need a CUDA compiler:

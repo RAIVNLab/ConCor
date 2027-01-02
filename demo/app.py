@@ -24,7 +24,7 @@ from typing import Dict, List, Optional
 
 # The linear-attention kernels are compiled at runtime; keep their cache somewhere writable.
 os.environ.setdefault("TRITON_CACHE_DIR", "/tmp/triton_cache")
-# See train.py: an allocator hint that must be set before NumPy is imported.
+# See vlm_grounding/catalog.py, an allocator hint that must be set before NumPy is imported.
 os.environ.setdefault("NUMPY_MADVISE_HUGEPAGE", "0")
 
 import gradio as gr  # noqa: E402
@@ -34,9 +34,14 @@ from PIL import Image  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # run from a checkout without installing
 
-from concor import ConCorModel, ConCorOutput, ConCorProcessor  # noqa: E402
-from concor.processing_concor import describe_video, load_frames  # noqa: E402
-from concor.visualization import PALETTE, label_for, render_text_html, render_video_correspondences  # noqa: E402
+from vlm_grounding.models.concor import ConCorModel, ConCorOutput, ConCorProcessor  # noqa: E402
+from vlm_grounding.models.shared.concor.visualization import (  # noqa: E402
+    PALETTE,
+    label_for,
+    render_text_html,
+    render_video_correspondences,
+)
+from vlm_grounding.models.shared.hf.processing_concor import describe_video, load_frames  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 HEX_PALETTE = ["#%02x%02x%02x" % color for color in PALETTE]

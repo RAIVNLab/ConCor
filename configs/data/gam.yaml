@@ -1,0 +1,4 @@
+# Relative paths are resolved from this file. Override with data.paths=... for a local copy.
+pretrained_model: ../../weights/Qwen3.5-0.8B
+data_root: ../../datasets/gam           # GAM annotations, mappings, objects and videos
+output_root: ../../outputs      # manifests and run directories

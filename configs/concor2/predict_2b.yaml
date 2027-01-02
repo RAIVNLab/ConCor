@@ -1,0 +1,15 @@
+# Provide --image or --video with --text, or --input-json for multiple requests.
+model:
+  name: concor2
+  checkpoint: UWGZQ/ConCor-2-2B
+  device: null
+  attn_implementation: null
+
+input:
+  image: null
+  video: null
+  text: null
+
+thresholds: {}                     # use the checkpoint's thresholds
+output_dir: null
+save_html: false

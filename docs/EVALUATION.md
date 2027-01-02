@@ -1,21 +1,35 @@
-# Evaluation
+# ConCor evaluation
 
-`evaluate.py` evaluates a checkpoint on the correspondence benchmarks. `--model` selects the family (`concor1` or
-`concor2`) and `--config` an evaluation file from [`configs/`](../configs), which lists the benchmarks and the inference
-thresholds of the released checkpoint.
+`vlm-grounding evaluate` runs the benchmarks in the selected [evaluation recipe](../configs/README.md).
+For a first run, [train and evaluate on six ViCaS clips](QUICKSTART.md#train-and-evaluate-on-vicas).
+For query-based temporal grounding, see the [GAM evaluation protocol](GAM.md#evaluation).
 
 ```bash
-python evaluate.py --model concor2 --config configs/concor2/eval_0.8b.yaml --checkpoint UWGZQ/ConCor-2-0.8B
-python evaluate.py --model concor1 --config configs/concor1/eval.yaml --checkpoint UWGZQ/ConCor-1
+# Preview the 4B thresholds and both ViCaS groups without loading the model
+vlm-grounding evaluate --model concor2 --checkpoint UWGZQ/ConCor-2-4B --datasets vicas --print-config
+
+# Evaluate your own checkpoint on a single GPU
+vlm-grounding evaluate --model concor2 --variant 0.8b --checkpoint outputs/train-concor2/step2 \
+    --datasets vicas model.attn_implementation=sdpa data.paths=datasets/vicas/paths.yaml \
+    --output-dir outputs/eval-concor2-step2
+
+# Released checkpoints
+vlm-grounding evaluate --model concor2 --config configs/concor2/eval_0.8b.yaml --checkpoint UWGZQ/ConCor-2-0.8B
+vlm-grounding evaluate --model concor1 --config configs/concor1/eval.yaml --checkpoint UWGZQ/ConCor-1
 
 # your own checkpoint, selected benchmarks, four GPUs
-torchrun --nproc-per-node 4 evaluate.py --model concor2 --config configs/concor2/eval_0.8b.yaml \
+torchrun --nproc-per-node 4 --module vlm_grounding evaluate --model concor2 --config configs/concor2/eval_0.8b.yaml \
     --checkpoint outputs/concor2_0.8b/step40000 --datasets vicas coco/vocabulary
 ```
 
-Results are written to `output_dir`: one `metrics.json` per benchmark and `summary.md` with all tables. The validation
-annotations come from the released data; set the folders in [`configs/data/paths.yaml`](../configs/data/paths.yaml)
-([DATA.md](DATA.md)).
+`--datasets` selects a subset of the benchmarks enabled in the resolved `image`, `video` and `action` groups.
+If any name is missing, the command fails before loading weights, including with `--print-config`.
+For example, `--datasets vicas` selects both video objects and actions in the default ConCor-2 recipes.
+Both groups use the same forward pass. To evaluate only the object group, add `action.datasets=[]`.
+
+Results in `output_dir` include one `metrics.json` per benchmark and a `summary.md` with all tables.
+Set the folders for the released validation data in [`configs/data/paths.yaml`](../configs/data/paths.yaml)
+using the [data guide](DATA.md).
 
 ## Benchmarks
 
@@ -37,7 +51,7 @@ annotations come from the released data; set the folders in [`configs/data/paths
 A category-list benchmark uses the whole vocabulary of the dataset, in alphabetical order, as the text of every sample.
 ConCor-1 is evaluated on the image benchmarks, with the 160-category version of EntitySeg that it was trained on.
 Its evaluation file sets `image.mask_upsampling: probabilities`, the rule of the ConCor-1 paper evaluation: the sigmoid is
-applied to the mask cells before they are interpolated to the image size. Everything else (ConCor-2, `predict.py`, the
+applied to the mask cells before they are interpolated to the image size. Everything else (ConCor-2, `vlm-grounding predict`, the
 demo) interpolates the mask logits and applies the sigmoid afterwards; for ConCor-1 the two rules differ by up to 0.35
 points in mMaskIoU.
 
@@ -67,16 +81,22 @@ tubes over all evaluated frames. For actions the temporal IoU is the IoU of the 
 
 ## Thresholds
 
+With `--model concor2`, a released checkpoint ID or a local checkpoint's `config.json` can select
+the matching 0.8B, 2B or 4B recipe. For other checkpoints, specify `--variant` explicitly.
+If the size is unknown and you omit both `--variant` and `--config`, the CLI warns and uses 0.8B.
+If the detected size conflicts with a bundled recipe, evaluation stops before loading weights.
+Custom YAML files keep their own thresholds. Explicit threshold overrides take precedence.
+
 The thresholds of each released checkpoint were selected once, on the validation sets, and are the defaults of its
 evaluation file and of its `config.json`. The mask and text thresholds of the object correspondences are 0.45 and the
 NMS threshold is 0.5 for every checkpoint; the others are:
 
 | Checkpoint | Evaluation file | `image.score_threshold` | `video.score_threshold` | `action.score_threshold` | `action.temporal_threshold` | `action.text_threshold` |
 |---|---|---:|---:|---:|---:|---:|
-| ConCor-1 | `configs/concor1/eval.yaml` | 0.1 | - | - | - | - |
-| ConCor-2-0.8B | `configs/concor2/eval_0.8b.yaml` | 0.2 | 0.2 | 0.01 | 0.05 | 0.2 |
-| ConCor-2-2B | `configs/concor2/eval_2b.yaml` | 0.2 | 0.15 | 0.01 | 0.05 | 0.35 |
-| ConCor-2-4B | `configs/concor2/eval_4b.yaml` | 0.2 | 0.15 | 0.01 | 0.1 | 0.1 |
+| ConCor-1 | [`configs/concor1/eval.yaml`](../configs/concor1/eval.yaml) | 0.1 | - | - | - | - |
+| ConCor-2-0.8B | [`configs/concor2/eval_0.8b.yaml`](../configs/concor2/eval_0.8b.yaml) | 0.2 | 0.2 | 0.01 | 0.05 | 0.2 |
+| ConCor-2-2B | [`configs/concor2/eval_2b.yaml`](../configs/concor2/eval_2b.yaml) | 0.2 | 0.15 | 0.01 | 0.05 | 0.35 |
+| ConCor-2-4B | [`configs/concor2/eval_4b.yaml`](../configs/concor2/eval_4b.yaml) | 0.2 | 0.15 | 0.01 | 0.1 | 0.1 |
 
 The score of a ConCor-2 correspondence is sqrt(presence x alignment), the geometric mean of its presence and its
 alignment probability; the score of ConCor-1 is its presence probability. To evaluate with other values, override
@@ -84,10 +104,10 @@ them on the command line, e.g. `image.score_threshold=0.1`.
 
 ## Results of the released checkpoints
 
-`evaluate.py` returns the following for the released checkpoints with their evaluation files (in percent; one A100,
-`flash_attention_2`). GroundedRef-Video is the union of ReVOS and Ref-YT-VOS. The README lists the numbers of our
-original evaluation of these checkpoints, which ran on other machines (for ConCor-1, the numbers of its paper); the
-two agree within the tolerance given under [Reproducibility](#reproducibility).
+The original ConCor release reports the following results with each checkpoint’s evaluation file (in percent; one A100,
+`flash_attention_2`). GroundedRef-Video is the union of ReVOS and Ref-YT-VOS.
+The [ConCor results](CONCOR.md#results) report the original evaluation on other machines, including the
+ConCor-1 paper results. The two evaluations agree within the tolerance given under [Reproducibility](#reproducibility).
 
 ### ConCor-2-0.8B
 

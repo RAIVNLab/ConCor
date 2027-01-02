@@ -1,9 +1,9 @@
 # ConCor-2 (Qwen3.5-2B): joint training on images and videos.
-# Launch on 8 GPUs:  torchrun --nproc-per-node 8 train.py --model concor2 --config configs/concor2/train_2b.yaml
+# Launch on 8 GPUs:  torchrun --nproc-per-node 8 -m vlm_grounding train --model concor2 --config configs/concor2/train_2b.yaml
 model:
   name: concor2
   backbone: Qwen/Qwen3.5-2B
-  # FlashAttention-2 runs on every CUDA GPU. The released checkpoints were trained on H100 GPUs with
+  # The released checkpoints were trained on H100 GPUs with
   # FlashAttention-3, which is selected by naming its kernel (needs `pip install kernels`):
   #   attn_implementation: kernels-community/flash-attn3@e29f138fc363b396e5d2706c8a5f6fa7d36f41e0
   attn_implementation: flash_attention_2

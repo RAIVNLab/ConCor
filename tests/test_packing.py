@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from concor.data.packing import PackerState, SequencePacker, group_samples_for_heads
+from vlm_grounding.data.concor.packing import PackerState, SequencePacker, group_samples_for_heads
 
 
 def make_example(rng: np.random.RandomState) -> dict:
