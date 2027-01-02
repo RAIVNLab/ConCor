@@ -11,7 +11,7 @@ at once; this file is the whole protocol (files under ``<run>/runs/``):
 * ``released.json``  written by an owner after its final checkpoint, when it steps aside
 
 "Live" is never inferred from a recent heartbeat alone: a job that crashed or was preempted
-seconds ago leaves a fresh heartbeat, and its Beaker retry can start within half a minute.
+seconds ago leaves a fresh heartbeat, and its automatic retry can start within half a minute.
 An owner counts as live only if its heartbeat is rewritten while the claimant watches.
 
 Launcher (before it looks for a checkpoint), ``claim``:
