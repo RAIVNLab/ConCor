@@ -147,8 +147,7 @@ compare the exported model against the package implementation.
 ## Development setup
 
 In a fresh Python 3.11 environment with PyTorch and torchvision installed, run the following from the
-repository root. The joint environment uses Transformers 5.6.0. The [ConCor reference setup](CONCOR.md#installation)
-pins 5.3.0 separately.
+repository root. All models use Transformers 5.6.2.
 
 ```bash
 python -m pip install -e ".[train,gam,dev]"

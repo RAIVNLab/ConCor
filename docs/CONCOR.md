@@ -53,7 +53,7 @@ for the other models and [configurations](../configs/README.md) for all checkpoi
 
 ## Installation
 
-The reference ConCor environment uses a CUDA GPU, PyTorch ≥ 2.8 and Transformers 5.3.0. Run the following commands at the repository root.
+The reference ConCor environment uses a CUDA GPU, PyTorch ≥ 2.8 and Transformers 5.6.2. Run the following commands at the repository root.
 
 ```bash
 conda create -n concor python=3.11 -y

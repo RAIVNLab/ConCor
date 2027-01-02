@@ -1,6 +1,6 @@
 # Python 3.11.  Install torch first (CUDA 12.8 build), then this file, then causal-conv1d (see tools/gam/setup_env.sh).
 #   pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
-transformers==5.6.0
+transformers==5.6.2
 accelerate==1.11.0
 numpy==1.26.4
 scipy==1.17.1

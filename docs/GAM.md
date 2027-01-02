@@ -18,7 +18,7 @@ GAM locates one or more time intervals matching a query. The [prediction](../con
 ## Installation
 
 For CUDA 12.8, the [environment script](../tools/gam/setup_env.sh) uses `uv` to install Python 3.11, PyTorch 2.8
-and Transformers 5.6.0. It requires `nvcc` and a compatible host compiler for `causal-conv1d`.
+and Transformers 5.6.2. It requires `nvcc` and a compatible host compiler for `causal-conv1d`.
 Run it from the checkout, choosing an unused environment directory. The script installs the package in
 editable mode, so both `vlm-grounding` and `python -m vlm_grounding` work.
 

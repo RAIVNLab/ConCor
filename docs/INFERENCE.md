@@ -59,7 +59,7 @@ processor = AutoProcessor.from_pretrained(checkpoint, trust_remote_code=True)
 result = model.predict(processor, image=image, text=text)
 ```
 
-This needs `torch`, `torchvision`, `transformers==5.3.0`, `numpy`, `pillow` and `flash-linear-attention` (and `decord`
+This needs `torch`, `torchvision`, `transformers==5.6.2`, `numpy`, `pillow` and `flash-linear-attention` (and `decord`
 to read video files). The model and the processor are the same classes as above, and so are the results.
 
 ### Result
